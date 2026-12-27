@@ -1,0 +1,447 @@
+---
+title: "Computational Foundations"
+subtitle: "LSE MY481: Generative AI for Social Science Research"
+date-modified: "26 December 2026"
+date-format: "D MMMM YYYY"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    mathjax: true
+execute:
+  echo: true
+  eval: true
+  error: true
+---
+
+## How to use this primer
+
+MY481 is a course about doing social science research with generative AI. It is **not** a course on programming or computer literacy. But it helps to know some basic "computer stuff": how files and folders work, how to use a command line, how to run Python, and how to use Git and GitHub.
+
+The course will be easier to follow if you know this material before the first week. We do not teach it in lectures. If most of it is already familiar, skim it. If none of it is, budget a few hours and come to the first seminar with questions.
+
+Work through it in VS Code, inside the course container. Step 10 of the [setup guide](setup.md) explains how to open it and run the code. The chunks of Python build on each other, so run them in order.
+
+### Use a chatbot as a tutor
+
+Upload this file to a chatbot such as Claude or ChatGPT, and send this message:
+
+```text
+I am a student preparing for a course. Use the attached primer to teach me,
+one section at a time.
+
+First ask me about my computer: whether it runs macOS, Windows or Linux, and
+which version; how much memory and free disk space it has; and whether I have
+finished the course's setup guide. If I do not know, show me how to find out.
+Give me instructions that fit my computer.
+
+Then ask me a few questions to find out what I already know, and skip what I
+know well. For each section, explain the main idea briefly, then give me a
+small task to do on my own computer and wait for me to tell you what happened.
+Do not do the tasks for me. If I get something wrong, give me a hint before
+the answer.
+
+Follow the primer on how this course does things, and tell me when you are
+going beyond it. At the end, test me on the checklist.
+```
+
+## Check your machine {#sec-hardware}
+
+In this course, you will run Python inside the course container on your laptop, and run small language models. Three things determine whether it can:
+
+- **Memory (RAM)**: how much data the computer can work with at one time. A language model is stored as a very large set of numbers, called its **weights**, which have to fit in memory while it runs, alongside everything else you have open. **16 GB is recommended; 8 GB is the minimum**, and limits you to the smallest models.
+- **Free disk space**: room to store files. You need **around 30 GB free**: the course container takes about 7 GB, and each model you download is a file of 2 to 5 GB.
+- **Operating system**: macOS, Windows or Linux. On Windows, the course container needs **virtualisation** to be switched on.
+
+You do not need a separate graphics card.
+
+To find these numbers:
+
+- **macOS.** Apple menu → **About This Mac** shows the chip, the memory and the macOS version. For free disk space: **System Settings** → **General** → **Storage**.
+- **Windows.** **Settings** → **System** → **About** shows the installed RAM, the processor and the Windows version. For free disk space: **Settings** → **System** → **Storage**. For virtualisation: open **Task Manager**, choose **Performance**, then **CPU**, and look for "Virtualization: Enabled".
+
+Your laptop does not need to be ideal. With 8 GB of memory, models will run more slowly, but you can still do the course. If you are short of disk space, free some up before you start. Contact us only if your laptop cannot run the course software at all, for example because it has less than 8 GB of memory, or because it is a tablet or a Chromebook. You will not be assessed on your hardware.
+
+## Directories, files, and paths
+
+A **directory** is a location on a computer where **files** are stored. Directories are usually called "folders" because of the folder icons in graphical file browsers. The directory you are currently working in is your **working directory**.
+
+Directories nest inside one another:
+
+- The top directory is the **root directory**.
+- A directory inside another is a **subdirectory** (or subfolder).
+- The directory one level up from a file or folder is its **parent directory**.
+
+Every file and directory has an address called a **path**. On macOS/Linux paths use forward slashes; on Windows they use backslashes:
+
+```bash
+# macOS / Linux
+/Users/rhubert/Documents/project/data.csv
+```
+
+```bash
+# Windows
+C:\Users\HUBERTR\Documents\project\data.csv
+```
+
+On macOS/Linux, `~` is a shortcut for your **home directory** (your personal root):
+
+```bash
+# these two are the same for the user "rhubert"
+~/Documents/
+/Users/rhubert/Documents/
+```
+
+Paths come in two kinds:
+
+- An **absolute path** gives the full address from the root: `/Users/rhubert/Documents/data.csv`.
+- A **relative path** is interpreted *relative to your working directory*: if your working directory is `/Users/rhubert/`, then `Documents/data.csv` points to the same file.
+
+A few practical habits that will save you time:
+
+- **Show file extensions and hidden files.** In this course you will need to tell a `.csv` file from a `.txt` file, and to find hidden files like `.gitignore`. (macOS Finder: `Cmd+Shift+.` toggles hidden files.)
+- **Name files and folders sensibly.** Use only letters, numbers, underscores and hyphens. Avoid spaces, and *never* use slashes or periods (other than the extension). Good: `data_raw.csv`, `clean_data.py`, `figures/`. Bad: `My Data (final)(2)!.csv`.
+- **Keep an organised, predictable folder structure**, e.g. `data/`, `code/`, `results/`, `figures/`. Future-you, and anyone you collaborate with, will thank you.
+
+## The command line
+
+There are two ways to tell a computer what to do:
+
+- A **graphical user interface (GUI)**: pointing and clicking. This is how most people use computers most of the time.
+- A **command line interface (CLI)**: typing text instructions. You type commands into a **command line**, running in a terminal program.
+
+Your laptop has a terminal program of its own: **Terminal** on macOS and Linux, **PowerShell** on Windows. VS Code has one too: select **Terminal → New Terminal**. When VS Code is open in the course container, its terminal runs inside the container, which is a Linux system. Use that one for the commands below: some of them, such as `ls -la` and `touch`, do not work in PowerShell.
+
+You will use the command line constantly in this course to run scripts, manage Git, and use `opencode`, a program that lets a language model run commands and edit files on your computer.
+
+The command line is always "in" some directory. A terminal on your laptop usually starts in your home directory. The one in the course container starts in the folder you opened in VS Code. You move around from there. The essential commands:
+
+```bash
+pwd            # print working directory (where am I?)
+ls             # list files and folders here
+ls -la         # list everything, including hidden files, with detail
+cd project     # change into the "project" subdirectory
+cd ..          # go up one level to the parent directory
+cd ~           # go home
+```
+
+A few more you may see often:
+
+```bash
+mkdir data          # make a new directory called "data"
+touch notes.txt     # create an empty file
+rm notes.txt        # delete a file  (careful: no undo / recycle bin!)
+mv a.txt b.txt      # move/rename
+cp a.txt b.txt      # copy
+cat notes.txt       # print a file's contents
+```
+
+`rm` deletes permanently: there is no bin on the command line. Read your command twice before you run it.
+
+## Operating systems: Unix vs Windows
+
+You do not need to be an operating-systems expert, but one distinction matters in practice:
+
+- **Unix-like** systems (macOS, Linux) are built around the command line and the idea of combining small tools. Most modern programming and data-science tooling is designed to "just work" on Unix.
+- **Windows** is built around its graphical interface first. It can run the same tools, but often needs extra setup or compatibility layers, and installation/startup problems are more common.
+
+The vast majority of what we do in this course is identical on macOS and Windows. If you are on Windows, expect the occasional extra installation step. You are welcome to use Linux. We have not tested the course setup on it, so you may need to work some things out yourself, but ask us if you get stuck and we will help where we can.
+
+## Working in the course container {#sec-containers}
+
+All the course's software (Python and its packages, Quarto, Git, opencode, Claude Code and Codex) is installed in the **course container**: a self-contained Linux system that runs on your laptop, through **Docker**, a program that runs containers. Everyone works in the same container, with the same software, whether their laptop runs macOS, Windows or Linux. You install it by following the setup guide in `wt27-getting-started`.
+
+**Opening it.** You open a course folder in VS Code, and click **Reopen in Container** when VS Code offers it. The VS Code window then works inside the container: its bottom-left corner shows **Dev Container: MY481**.
+
+**The terminal.** A terminal opened in that window runs inside the container, and its prompt begins `student@my481`. It is Linux, so the commands in "The command line" work the same way on every laptop, including Windows ones.
+
+**Ollama.** Ollama runs on your laptop, not in the container, because models run much faster there: on many laptops, the container cannot use the graphics chip. Type `ollama` commands in a terminal on your laptop: in the container's terminal they fail with `command not found`. Code that you run in the container can still use the models, because it connects to Ollama over the network.
+
+**Your files.** The container sees only two places:
+
+- **The course folder you opened.** It is shared between your laptop and the container: a change made in either place is made to the same files. Inside the container it is at `/workspaces/` followed by the folder's name.
+- **A home folder of its own, `/home/student`.** It is kept from one week's container to the next, but it is not your laptop's home folder.
+
+The container cannot see the rest of your laptop's files.
+
+**Two sets of paths.** The same file has one path on your laptop (`/Users/...` or `C:\Users\...`) and another inside the container (`/workspaces/...`). Your code runs inside the container, so the paths in your code are container paths.
+
+## Editors, consoles, scripts, and notebooks
+
+A **computer program** is a sequence of instructions, written in a **programming language**. This course uses **Python**. Python is a high-level, general-purpose language that is free, widely used in industry and research, and well supported.
+
+There are a few different ways to write and run code:
+
+- A **console** (or REPL) lets you type one line of code and immediately see the result. Good for quick experiments.
+- A **script** is a plain-text file of code (and comments) that you run all at once. Python scripts are `.py` files. Comments (lines the computer ignores) start with `#`:
+
+  ```python
+  # this is a comment; the next line is code
+  x = 2 + 2
+  ```
+
+- A **notebook** mixes formatted text *and* code, where code lives in demarcated **chunks**. You can run chunks one at a time, and **render** the whole thing to a nice HTML or PDF document that shows the text, the code, and its output. Common notebook formats are Jupyter (`.ipynb`) and **Quarto (`.qmd`)**. This primer is a Quarto notebook.
+
+You *can* edit code in a bare text editor and run it from the command line, but almost everyone uses an **integrated development environment (IDE)**: a single app that combines an editor, a console, file management, and more. In this course we use **VS Code**. This primer, and all course materials, will assume you can open a file, run a chunk or a script, and read the output in your IDE.
+
+## Markdown and Quarto {#sec-markdown}
+
+A **plain text** file contains nothing but text characters, so you can open it in any editor and read all of it. Python scripts (`.py`) and data files such as `.csv` are plain text. So are the markdown (`.md`) and Quarto (`.qmd`) files described below. A Word document (`.docx`) is not.
+
+**Markdown** is a way to write formatted text in a plain text file. You mark the formatting with a few characters, and a program that **renders** the file turns them into headings, lists, bold text and links. You type this:
+
+```markdown
+## A heading
+
+Some **bold** text, some *italic* text, and some `code`.
+
+- A bullet point
+- Another bullet point
+
+1. A numbered item
+2. Another numbered item
+
+A [link](https://lse-my481.github.io/).
+```
+
+One `#` makes the largest heading, and six (`######`) the smallest. A blank line starts a new paragraph. Text between single backticks is shown as code within a line of text. Lines between two fences of three backticks are shown as a block of code, exactly as typed; the word after the first fence names the language, so that the code can be coloured.
+
+In a rendered document, code appears in a **monospaced** font, in which every character takes up the same width, so that code lines up in columns and characters that look alike, such as `1`, `l` and `I`, are easier to tell apart. A monospaced font marks text that is meant exactly as written, character for character: code, commands, file names and paths. This primer and the rest of the course's materials use it this way: `data.csv` is the name of a file, and `pwd` is a command to type exactly as shown.
+
+Language models often write their replies in markdown. A chat window renders it, which is why a chatbot's replies show headings, lists and bold text. A program that receives the same reply gets the plain text, with the `#` and `**` characters still in it.
+
+### `.md` and `.qmd` files
+
+A **markdown file** (`.md`) contains only markdown, and nothing in it is run. GitHub renders one when you open it on the website: a repository's `README.md` is the page shown below its list of files. In VS Code, the command **Markdown: Open Preview to the Side** shows it rendered.
+
+A **Quarto file** (`.qmd`) is markdown with two additions:
+
+- A **header** at the very top, between two lines of `---`, that sets options for the whole document, such as its title and the format to render it to.
+- **Code chunks**: code between fences, with the language in braces after the first fence. A Python chunk looks like this. (In this file's source, the example has two pairs of braces, which tell Quarto to show the chunk without running it. A chunk of your own has one pair.)
+
+```{{python}}
+print(1 + 1)
+```
+
+When Quarto renders a `.qmd` file, it runs every chunk in order and writes a single HTML or PDF document that shows the text, the code and the code's output. The course container can make HTML documents, but not PDFs. To render this primer, run this in the terminal:
+
+```bash
+quarto render my481-computational-foundations.qmd
+```
+
+Lines at the top of a chunk that start with `#|` are options for that chunk, read by Quarto. For example, `#| error: true` lets the document render even though the chunk fails.
+
+In the text of a `.qmd` or `.md` file, `#` at the start of a line makes a heading. Inside a Python chunk, or in a `.py` file, it starts a comment.
+
+A Jupyter notebook (`.ipynb`) also mixes text and code, but the file stores each chunk's output too, in a structure written for programs to read. It is hard to read in an editor, and its changes are hard to follow in Git. MY481 uses `.qmd` files.
+
+### Running chunks
+
+Click **Run Cell** above a chunk to run it. The first time, VS Code starts a Python **session** and shows the output in a panel beside the file. If it asks which Python to use, choose the one in `/opt/venv`.
+
+Every chunk you run uses the same session. A variable or an `import` from one chunk is available in the chunks you run after it, until the session ends. The order in which you run the chunks matters, and their order in the file does not. If you see a `NameError`, you have probably not run the chunk that creates that name.
+
+Rendering starts a new session and runs every chunk from top to bottom. A file can therefore work when you run its chunks by hand and fail when you render it, for example if a chunk uses a variable that is created further down. To check your work, restart the session and run every chunk in order, or render the file.
+
+## Basic Python {#sec-python}
+
+This section is a short reminder of some basic Python that you will see throughout the course. If you are new to Python, work through these Dataquest modules first: [variables and data types](https://app.dataquest.io/c/57/m/200/variables-and-data-types/1/saving-values), [lists and for loops](https://app.dataquest.io/c/57/m/312/lists-and-for-loops/1/lists), [conditional statements](https://app.dataquest.io/c/57/m/313/conditional-statements/1/if-statements), [dictionaries](https://app.dataquest.io/c/112/m/314/dictionaries-and-frequency-tables/1/storing-data) and [functions](https://app.dataquest.io/c/112/m/315/functions%3A-fundamentals/1/functions). LSE gives you free access: [request it through the Digital Skills Lab](https://info.lse.ac.uk/current-students/digital-skills-lab/dataquest).
+
+**Variables.** A variable is a name for a value. Values have types:
+
+```{python}
+city = "London"      # a string: text, in quotes
+year = 2027          # a number
+is_open = True       # a boolean: True or False
+notes = None         # None: no value
+print(city, year, is_open, notes)
+```
+
+**Lists.** A list is several values in order. Python counts from 0, so the first item is number 0:
+
+```{python}
+ages = [31, 45, 28]
+print(ages[0])       # the first item
+ages.append(52)      # add an item to the end
+print(ages, len(ages))
+```
+
+**Dictionaries.** A dictionary is a collection of values, each with a name called a **key**:
+
+```{python}
+person = {"name": "Ana", "age": 31}
+print(person["name"])       # look up a value by its key
+person["city"] = "London"   # add a new key and value
+print(person)
+```
+
+**Loops and `if` statements.** A `for` loop runs the same code for each item in a list. An `if` statement runs code only when a condition is true. The indented lines are the ones that belong to the loop or the condition:
+
+```{python}
+for age in ages:
+    if age > 40:
+        print(age, "is over 40")
+    else:
+        print(age, "is 40 or under")
+```
+
+**Functions.** A function is a piece of code with a name, which you can run again with different inputs. `return` gives back the result:
+
+```{python}
+def average(numbers):
+    return sum(numbers) / len(numbers)
+
+print(average(ages))
+```
+
+**Lists of dictionaries.** The items in a list can be dictionaries. Here, each dictionary describes one person, and the loop goes through the people one at a time:
+
+```{python}
+people = [
+    {"name": "Ana", "age": 31},
+    {"name": "Ben", "age": 45}
+]
+for person in people:
+    print(person["name"], "is", person["age"])
+```
+
+## Python modules and packages {#sec-packages}
+
+A **module** is Python code stored in a file, which you load into your own code with `import`. A **package** is a set of modules that are distributed together, such as `pandas`. You will also see the word **library**, which usually means the same as package. In practice, people use all three words for anything you `import`:
+
+```{python}
+import pandas as pd
+df = pd.DataFrame({"name": ["Ana", "Ben"], "age": [31, 45]})
+df.to_csv("data.csv", index = False)   # save the table as a file, data.csv
+pd.read_csv("data.csv")                # read the file back in
+```
+
+This chunk uses the `pandas` package to make a small table, save it as a file called `data.csv`, and read it back. The chunks below use that file.
+
+Some modules come with Python itself, such as `os` and `json`. Others, such as `pandas`, are packages that you install separately. The usual tool for installing one is `pip`, run at the command line:
+
+```bash
+pip install pandas
+```
+
+A project often lists the packages it needs, one per line, in a file called `requirements.txt`.
+
+**In MY481 you do not install any packages.** The course container already has every package the course uses, in the same versions for everyone, and they cannot be changed from inside the container. If `import` fails with `ModuleNotFoundError`, Python cannot find the module you asked for, and the code is almost certainly running outside the course container: see @sec-containers.
+
+## Working directories and reading files in Python
+
+Just like the command line, Python always runs "in" a working directory. This is the single most common source of beginner errors: you ask Python to open a file, and it can't find it, because it is not looking where you think.
+
+```{python}
+import os
+print(os.getcwd())   # where is Python currently working?
+print(os.listdir())  # what files are here?
+```
+
+Ask Python for a file that is not in the working directory, and it fails:
+
+```{python}
+#| error: true
+open("missing.csv")
+```
+
+You have two robust fixes.
+
+**1. Use the full (absolute) path**, so it doesn't matter where Python is working:
+
+```{python}
+pd.read_csv("/workspaces/wt27-getting-started/data.csv")
+```
+
+**2. Set a working-directory variable once**, near the top of your script, and build every path from it. This is the pattern we use in the course, because you change one line and everything else keeps working:
+
+```{python}
+wdir = "/workspaces/wt27-getting-started"   # <- edit this to your path
+pd.read_csv(os.path.join(wdir, "data.csv"))
+```
+
+Course code runs inside the course container, so these are paths inside the container, not paths on your laptop: see @sec-containers.
+
+`pd.read_csv()` reads a table. To read any other text file, use `open()`:
+
+```{python}
+with open("data.csv") as f:
+    text = f.read()
+print(text)
+```
+
+`with open(...) as f` opens the file as `f`, and closes it again when the indented lines end.
+
+You can also check whether a directory exists and create it if not:
+
+```{python}
+folder = os.path.join(wdir, "results")
+if not os.path.exists(folder):
+    os.makedirs(folder)
+```
+
+### Read your error messages
+
+The "file not found" error above is, by a wide margin, the most common error students hit. Which brings us to the single most important habit in this whole primer:
+
+> **Read the error message.** Then read it again.
+
+Computers are relentlessly literal. They do exactly what you say, not what you mean, so most errors come from a mismatch between your intent and your instructions. The error message almost always tells you *what* went wrong and *where*. Learning to read and act on error messages is one of the most useful skills you can take from this course. When stuck, error message in hand, lean on documentation, search engines, and AI assistants, but make sure you understand the fix before you paste it.
+
+## Version control with Git and GitHub
+
+A **version control system (VCS)** keeps a history of changes to your files: who changed what, when, and the ability to go back to any earlier state. It is essential for real code, and doubly so when collaborating. You will use it in this course to get materials and submit work.
+
+- **Git** is the version control software you install on your computer. It tracks a folder of files called a **repository** (or **repo**).
+- **GitHub** is a website that hosts repositories online. Think of it as a cloud backup and sharing service for your Git repos.
+
+You drive Git from the command line. In MY481 you use it for two separate things: saving versions of your work, and syncing them with GitHub.
+
+### Saving a version
+
+A saved version is called a **commit**. It is stored in the repository on your own computer. Run these commands in a terminal inside the course container, from the repository's folder:
+
+```bash
+git status          # what has changed since the last commit?
+git add <files>     # choose the changed files to include in the next commit
+git commit -m "msg" # save them as a commit, with a message
+```
+
+Commit messages should briefly say *what* you changed and *why*. Commit whenever you finish a piece of work that you may want to return to. Git gives every commit an ID, a long string of letters and digits called a **hash**, which you can see by running `git log`.
+
+### Syncing with GitHub
+
+The copy of the repository on GitHub is called the **remote**. These commands copy commits between it and your computer:
+
+```bash
+git clone <url>     # copy a repository from GitHub to your computer, the first time
+git pull            # download new commits from GitHub
+git push            # upload your commits to GitHub
+```
+
+Run these three in a terminal on your laptop. Your weekly repositories are private, so GitHub checks who you are using a key that only your laptop can use. The course container has no access to that key. To set up the key, follow [`github-ssh.md`](github-ssh.md).
+
+You do not need to close the container to do this. Your files are in the same folder on your laptop, including any commits you made in the container. To push your commits:
+
+1. In VS Code, open the Command Palette and select **Terminal: Create New Integrated Terminal (Local)**. This opens a terminal on your laptop, beside the container's terminal. You can also use **Terminal** (macOS and Linux) or **PowerShell** (Windows).
+2. Go to the repository's folder, for example `cd ~/LSE-MY481-WT27/wt27-week01-<username>`.
+3. Run `git push`, and unlock your key when asked.
+
+If you see `cannot run ssh`, you are in the container's terminal: run the command in the laptop's terminal. Do not use the **Sync Changes** button in VS Code while the container is open, because it fails for the same reason.
+
+There is much more to Git (**branches**, **forks**, **merges**, **pull requests**), but you will not need those in MY481. If you want to practise the basics interactively, <https://learngitbranching.js.org/> is excellent.
+
+## Checklist before the first seminar
+
+- [ ] I can find my home directory and navigate folders with `cd`, `ls`, `pwd`.
+- [ ] I understand the difference between an absolute and a relative path.
+- [ ] I have checked my laptop against the hardware requirements (see @sec-hardware).
+- [ ] I have followed the setup guide in `wt27-getting-started`: it opens in the course container, and its setup test passes (see @sec-containers).
+- [ ] I can run a `.py` script or a notebook chunk in VS Code, inside the course container.
+- [ ] I can write basic markdown, and I know how a `.md` file differs from a `.qmd` file (see @sec-markdown).
+- [ ] I can use variables, lists, dictionaries, `for` loops, `if` statements and functions in Python (see @sec-python).
+- [ ] I know what modules and packages are, and that the course container already has the ones the course uses (see @sec-packages).
+- [ ] I have a GitHub account and can `clone`, `add`, `commit`, and `push`.
+- [ ] I know that when something breaks, step one is to **read the error message**.
+
+If any box is unchecked, work through the relevant section above and bring questions to the first seminar.

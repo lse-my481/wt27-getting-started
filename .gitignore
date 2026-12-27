@@ -1,0 +1,11 @@
+*.DS_Store
+.claude/
+__pycache__/
+.Rhistory
+_SYNC_REPO.py
+# Made by previewing or rendering a file
+*.html
+*_files/
+# Made by running my481-computational-foundations.qmd
+data.csv
+results/

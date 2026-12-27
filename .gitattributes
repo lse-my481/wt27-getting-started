@@ -1,0 +1,3 @@
+# Use Linux line endings on every computer, so that Git in the course container does not
+# list files as changed when they were downloaded on Windows
+* text=auto eol=lf

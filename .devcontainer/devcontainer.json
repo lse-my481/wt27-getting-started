@@ -1,0 +1,31 @@
+// MY481 dev container file, version 1.
+// VS Code reads this file to open the folder in the course container.
+{
+  "name": "MY481",
+  "image": "ghcr.io/lse-my481/wt27-image:v2",
+  "remoteUser": "student",
+
+  // The hostname makes the prompt inside the container read student@my481.
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--hostname=my481"],
+
+  // The home folder shared by every week's container.
+  "mounts": ["source=my481-student-home,target=/home/student,type=volume"],
+
+  "containerEnv": {
+    // Ollama running on the laptop, outside the container.
+    "OLLAMA_HOST": "http://host.docker.internal:11434"
+  },
+
+  // VS Code installs the extensions below only if this marker file is absent.
+  // The home folder is kept between weeks, so remove it at every start.
+  "postStartCommand": "rm -f ~/.vscode-server/data/Machine/.installExtensionsMarker",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter", "quarto.quarto"],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  }
+}

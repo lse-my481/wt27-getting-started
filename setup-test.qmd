@@ -1,0 +1,122 @@
+---
+title: "MY481 Setup Test"
+subtitle: "LSE MY481: Generative AI for Social Science Research"
+date-modified: "26 December 2026"
+date-format: "D MMMM YYYY"
+format:
+  html:
+    embed-resources: true
+    mathjax: true
+execute:
+  echo: true
+  error: true
+---
+
+This file checks that the course container works on your computer. Open the `wt27-getting-started` folder in the container (Step 7 of the setup guide), open this file, and press `Cmd`+`Shift`+`K` (macOS) or `Ctrl`+`Shift`+`K` (Windows). You can also click the **Preview** icon, a small page at the top right of the editor.
+
+**You are set up correctly if a page opens with output under every chunk and the last chunk says `ALL CHECKS PASSED`.** If a check fails, read the output of that section, fix the problem and preview the file again.
+
+## 1. Does Git know your name and email?
+
+```{python}
+import os
+import re
+import subprocess
+
+checks = {}
+
+name = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True).stdout.strip()
+email = subprocess.run(["git", "config", "user.email"], capture_output=True, text=True).stdout.strip()
+print("Name: ", name or "(not set)")
+print("Email:", email or "(not set)")
+
+# The name should look like LSE-12345-2627, and the email address should be the
+# GitHub no-reply address for that username
+name_ok = re.fullmatch(r"LSE-\d{5}-2627", name) is not None
+email_ok = re.fullmatch(r"(\d+\+)?" + re.escape(name) + r"@users\.noreply\.github\.com",
+                        email, re.IGNORECASE) is not None
+print("Name is a course GitHub username:            ", name_ok)
+print("Email is that username's no-reply address:   ", email_ok)
+
+checks["Git knows your name and email"] = name_ok and email_ok
+```
+
+These should be your course GitHub username and your GitHub no-reply address, which you set inside the container in Step 8 of the setup guide. If either line above says `False`, repeat Step 8.
+
+## 2. Can Python work with data and draw a plot?
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.DataFrame({"x": range(10), "y": [v ** 2 for v in range(10)]})
+print(df.head())
+
+plt.scatter(df["x"], df["y"])
+plt.xlabel("x")
+plt.ylabel("y")
+plt.show()
+checks["Data and plotting"] = True
+```
+
+You should see a small scatterplot above.
+
+## 3. Can the container connect to Ollama on your laptop?
+
+```{python}
+import json
+from urllib.request import urlopen
+
+ollama_host = os.environ.get("OLLAMA_HOST", "http://host.docker.internal:11434")
+try:
+    with urlopen(f"{ollama_host}/api/version", timeout=10) as response:
+        print("Ollama version", json.load(response)["version"])
+        checks["Ollama on your laptop"] = True
+except Exception as e:
+    print("Could not connect to Ollama:", e)
+    checks["Ollama on your laptop"] = False
+```
+
+## 4. Can Python connect to the internet?
+
+```{python}
+try:
+    with urlopen("https://github.com", timeout=10) as response:
+        print("Connected to GitHub, status", response.status)
+        checks["Internet from Python"] = response.status == 200
+except Exception as e:
+    print("Could not connect:", e)
+    checks["Internet from Python"] = False
+```
+
+## 5. Can the container save files in your home folder?
+
+```{python}
+test_file = os.path.join(os.path.expanduser("~"), ".my481-setup-test")
+try:
+    with open(test_file, mode="w") as handle:
+        handle.write("test")
+    os.remove(test_file)
+    print("Saved and removed a test file in", os.path.expanduser("~"))
+    checks["Home folder can be saved to"] = True
+except Exception as e:
+    print("Could not save a file:", e)
+    checks["Home folder can be saved to"] = False
+```
+
+The home folder is where your API key and OpenCode's settings will be kept.
+
+## 6. Summary
+
+```{python}
+checks.setdefault("Data and plotting", False)
+
+for name, passed in checks.items():
+    print(("PASS  " if passed else "FAIL  ") + name)
+
+print()
+if all(checks.values()):
+    print("ALL CHECKS PASSED")
+else:
+    print("SOME CHECKS FAILED: read the output of each failed check above.")
+```
